@@ -1,75 +1,98 @@
 // Fantasy Golf - add/remove players from your team
+// Golfers are saved by the C# API in golfers.csv and myteam.csv
 
-let golfers = [
-    "Scottie Scheffler",
-    "Rory Mcilroy",
-    "Cam Young",
-    "Matt Fitzpatrick",
-    "Wyndham Clark",
-    "Russell Henly",
-    "Chris Gotterup",
-    "Tommy Fleetwood",
-    "Sam Burns",
-    "Collin Morikowa"
-];
-
-let team = [];
+let apiUrl = "http://localhost:5050/api";
 
 window.onload = function () {
+    loadLists();
+};
+
+// Gets both lists from the API and redraws the page
+async function loadLists() {
+    try {
+        let golfersResponse = await fetch(apiUrl + "/golfers");
+        let teamResponse = await fetch(apiUrl + "/team");
+
+        let golfers = await golfersResponse.json();
+        let team = await teamResponse.json();
+
+        showGolfers(golfers);
+        showTeam(team);
+    } catch (error) {
+        alert("Could not reach the API. Make sure it is running with 'dotnet run' in the API folder.");
+    }
+}
+
+function showGolfers(golfers) {
     let golferList = document.getElementById("golferList");
+    golferList.innerHTML = "";
 
     for (let i = 0; i < golfers.length; i++) {
         let golfer = golfers[i];
 
+        // Bootstrap list item: number, name, then the button on the right
         let li = document.createElement("li");
-        li.textContent = golfer + " ";
+        li.className = "list-group-item d-flex align-items-center";
+
+        let name = document.createElement("span");
+        name.className = "ms-2 me-auto";
+        name.textContent = golfer.name;
+        li.appendChild(name);
 
         let addBtn = document.createElement("button");
+        addBtn.className = "btn btn-success btn-sm";
         addBtn.textContent = "Add to Team";
-
-        addBtn.onclick = (function (name) {
-            return function () {
-                addToTeam(name);
-            };
-        })(golfer);
+        addBtn.onclick = function () {
+            addToTeam(golfer.id);
+        };
 
         li.appendChild(addBtn);
         golferList.appendChild(li);
     }
-};
-
-function addToTeam(golfer) {
-    if (team.indexOf(golfer) !== -1) {
-        alert(golfer + " is already on your team.");
-        return;
-    }
-    team.push(golfer);
-
-    let teamList = document.getElementById("myTeam");
-
-    let li = document.createElement("li");
-    li.id = "team-" + golfer;
-    li.textContent = golfer + " ";
-
-    let removeBtn = document.createElement("button");
-    removeBtn.textContent = "Remove";
-    removeBtn.onclick = function () {
-        removeFromTeam(golfer);
-    };
-    li.appendChild(removeBtn);
-
-    teamList.appendChild(li);
 }
 
-function removeFromTeam(golfer) {
-    let index = team.indexOf(golfer);
-    if (index === -1) {
+function showTeam(team) {
+    let teamList = document.getElementById("myTeam");
+    teamList.innerHTML = "";
+
+    document.getElementById("teamCount").textContent = team.length;
+
+    if (team.length === 0) {
+        let empty = document.createElement("li");
+        empty.className = "list-group-item text-body-secondary";
+        empty.textContent = "No golfers on your team yet.";
+        teamList.appendChild(empty);
         return;
     }
-    team.splice(index, 1);
 
-    let li = document.getElementById("team-" + golfer);
-    if (li) {
-        li.remove();
+    for (let i = 0; i < team.length; i++) {
+        let golfer = team[i];
+
+        let li = document.createElement("li");
+        li.className = "list-group-item list-group-item-success d-flex justify-content-between align-items-center";
+
+        let name = document.createElement("span");
+        name.textContent = golfer.name;
+        li.appendChild(name);
+
+        let removeBtn = document.createElement("button");
+        removeBtn.className = "btn btn-outline-danger btn-sm";
+        removeBtn.textContent = "Remove";
+        removeBtn.onclick = function () {
+            removeFromTeam(golfer.id);
+        };
+
+        li.appendChild(removeBtn);
+        teamList.appendChild(li);
     }
+}
+
+async function addToTeam(id) {
+    await fetch(apiUrl + "/team/" + id, { method: "POST" });
+    loadLists();
+}
+
+async function removeFromTeam(id) {
+    await fetch(apiUrl + "/team/" + id, { method: "DELETE" });
+    loadLists();
 }

@@ -4,24 +4,35 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Fantasy Golf</title>
-    <link rel="stylesheet" href="Reasources/Styles/style.css">
+    <!-- Bootstrap 5.3.8, downloaded into the project (no CDN) -->
+    <link rel="stylesheet" href="Reasources/Styles/bootstrap.min.css">
 </head>
-<body>
-    <h1>Fantasy Golf</h1>
+<body class="bg-success-subtle">
+    <div class="container py-4">
+        <h1 class="text-success mb-4">Fantasy Golf</h1>
 
-    <h2>Top 30 Ranked Golfers</h2>
-    <ol id="golferList"></ol>
+        <div class="row g-4">
+            <div class="col-12 col-md-6">
+                <h2 class="h4 text-success">Top 10 Ranked Golfers</h2>
+                <ol id="golferList" class="list-group list-group-numbered"></ol>
+            </div>
 
-    <h2>My Team</h2>
-    <ul id="myTeam"></ul>
+            <div class="col-12 col-md-6">
+                <h2 class="h4 text-success">
+                    My Team <span id="teamCount" class="badge bg-success">0</span>
+                </h2>
+                <ul id="myTeam" class="list-group"></ul>
+            </div>
+        </div>
 
-    <h3>Services</h3>
-    <ul>
-        <li><a href="https://www.pgatour.com/leaderboard">PGA Tour Leaderboard</a></li>
-        <li><a href="https://datagolf.com/">Golf Data</a></li>
-    </ul>
+        <h3 class="h5 text-success mt-5">Services</h3>
+        <div class="list-group">
+            <a class="list-group-item list-group-item-action" href="https://www.pgatour.com/leaderboard">PGA Tour Leaderboard</a>
+            <a class="list-group-item list-group-item-action" href="https://datagolf.com/">Golf Data</a>
+        </div>
+    </div>
 
-
+    <script src="Reasources/Scripts/bootstrap.bundle.min.js"></script>
     <script src="Reasources/Scripts/index.js"></script>
 </body>
 </html>
